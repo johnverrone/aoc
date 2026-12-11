@@ -5,6 +5,30 @@ import "core:slice"
 import "core:strconv"
 import "core:strings"
 
+sample := `
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+`
+
 input := #load("in.txt", string)
 
 m: map[int]int
