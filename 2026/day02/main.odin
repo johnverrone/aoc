@@ -3,14 +3,13 @@ package main
 import "core:fmt"
 import "core:slice"
 import "core:strings"
-import "core:unicode/utf8"
 
-sample := "vrvbvg"
+sample := "groovyyoyo"
 
 order := "roygbv"
 
-input := sample
-// input := #load("in.txt", string)
+// input := sample
+input := #load("in.txt", string)
 
 main :: proc() {
 	input = strings.trim_space(input)
@@ -28,37 +27,33 @@ main :: proc() {
 	fmt.printfln("%d", distance)
 
 	// part 2
-	// map the bytes into a count
 	d2 := 0
-	curr_color_idx := 0
-	inst_count := make(map[rune]int)
-	for c in input {
-		inst_count[c] += 1
-	}
-
-	// find colors that exist in the program
-	present_b := strings.builder_make()
-	defer strings.builder_destroy(&present_b)
-	strings.write_rune(&present_b, 'r')
-	for k, v in inst_count {
-		if v > 0 && k != 'r' {
-			strings.write_rune(&present_b, k)
+	curr_letter: byte = 'r'
+	curr_pos2 := strings.index_byte(order, curr_letter)
+	next_pos: int
+	next_idx := -1
+	seen: [dynamic]int
+	defer delete(seen)
+	for len(seen) < len(input) {
+		max := 0
+		for i := 0; i < len(input); i += 1 {
+			if slice.contains(seen[:], i) do continue
+			next_pos = strings.index_byte(order, input[i])
+			jump := next_pos - curr_pos2
+			if jump <= 0 {
+				jump += 6
+			}
+			if jump > max {
+				max = jump
+				next_idx = i
+			}
 		}
+		next_letter := input[next_idx]
+		append(&seen, next_idx)
+		d2 += max
+		curr_letter = next_letter
+		curr_pos2 = strings.index_byte(order, next_letter)
 	}
-
-	present := utf8.string_to_runes(strings.to_string(present_b), context.temp_allocator)
-	for c in present {
-		oi := strings.index_rune(order, c)
-
-		fmt.println(c, oi)
-		fmt.println(c)
-	}
-	slice.sort_by(present, proc(a, b: rune) -> bool {
-		idx_a := strings.index_rune(order, a)
-		idx_b := strings.index_rune(order, b)
-		return idx_b < idx_a
-	})
-	fmt.printfln("present colors: %s", present)
 
 	fmt.println(d2)
 }
